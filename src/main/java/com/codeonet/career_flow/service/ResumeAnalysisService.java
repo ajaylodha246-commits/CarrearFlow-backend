@@ -72,4 +72,35 @@ public class ResumeAnalysisService {
         // 8. Return AI analysis
         return dto;
     }
+
+
+    @Transactional(readOnly = true)
+    public ResumeAnalysisDTO getSavedAnalysis(Long resumeId) {
+
+        // Find saved analysis in database
+        ResumeAnalysis analysis =
+                analysisRepository.findByResume_Id(resumeId)
+                        .orElseThrow(() ->
+                                new RuntimeException(
+                                        "Analysis not found for this resume"
+                                )
+                        );
+
+        // Convert entity into DTO
+        ResumeAnalysisDTO dto = new ResumeAnalysisDTO();
+
+        dto.setCandidateName(analysis.getCandidateName());
+        dto.setSkills(analysis.getSkills());
+        dto.setExperienceYears(analysis.getExperienceYears());
+        dto.setExperienceSummary(analysis.getExperienceSummary());
+        dto.setEducation(analysis.getEducation());
+        dto.setPreferredRoles(analysis.getPreferredRoles());
+        dto.setLocation(analysis.getLocation());
+        dto.setProfessionalSummary(
+                analysis.getProfessionalSummary()
+        );
+
+        return dto;
+    }
+
 }
