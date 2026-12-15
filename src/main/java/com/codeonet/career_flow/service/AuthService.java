@@ -15,6 +15,10 @@ import com.codeonet.career_flow.repository.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.util.Locale;
 
 @Service
 public class AuthService {
@@ -42,14 +46,15 @@ public class AuthService {
     public AuthResponseDTO registerIndividual(
             IndividualRegisterDTO request) {
 
-        if (userRepository.existsByEmail(request.getEmail())) {
-            throw new RuntimeException("Email already registered");
+        String email = request.getEmail().trim().toLowerCase(Locale.ROOT);
+        if (userRepository.existsByEmail(email)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Email already registered");
         }
 
         User user = new User();
 
         user.setName(request.getName());
-        user.setEmail(request.getEmail());
+        user.setEmail(email);
         user.setPassword(
                 passwordEncoder.encode(request.getPassword())
         );
@@ -63,7 +68,7 @@ public class AuthService {
                 savedUser.getName(),
                 savedUser.getEmail(),
                 savedUser.getAccountType(),
-                null
+                jwtService.generateToken(savedUser)
         );
     }
 
@@ -72,21 +77,20 @@ public class AuthService {
     public AuthResponseDTO registerOrganization(
             OrganizationRegisterDTO request) {
 
-        if (userRepository.existsByEmail(request.getOfficialEmail())) {
-            throw new RuntimeException("Email already registered");
+        String officialEmail = request.getOfficialEmail().trim().toLowerCase(Locale.ROOT);
+        if (userRepository.existsByEmail(officialEmail)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Email already registered");
         }
 
         if (organizationRepository.existsByOfficialEmail(
-                request.getOfficialEmail())) {
-            throw new RuntimeException(
-                    "Organization email already registered"
-            );
+                officialEmail)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Organization email already registered");
         }
 
         User user = new User();
 
         user.setName(request.getOrganizationName());
-        user.setEmail(request.getOfficialEmail());
+        user.setEmail(officialEmail);
         user.setPassword(
                 passwordEncoder.encode(request.getPassword())
         );
@@ -101,7 +105,7 @@ public class AuthService {
                 request.getOrganizationName()
         );
         organization.setOfficialEmail(
-                request.getOfficialEmail()
+                officialEmail
         );
         organization.setWebsite(request.getWebsite());
         organization.setPhone(request.getPhone());
@@ -116,7 +120,7 @@ public class AuthService {
                 savedUser.getName(),
                 savedUser.getEmail(),
                 savedUser.getAccountType(),
-                null
+                jwtService.generateToken(savedUser)
         );
     }
 
@@ -124,14 +128,15 @@ public class AuthService {
     public AuthResponseDTO login(LoginRequestDTO request) {
 
         // Find user by email
-        User user = userRepository.findByEmail(request.getEmail())
+        String email = request.getEmail().trim().toLowerCase(Locale.ROOT);
+        User user = userRepository.findByEmail(email)
                 .orElseThrow(() ->
-                        new RuntimeException("Invalid email or password")
+                        new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid email or password")
                 );
 
         // Check account status
         if (!user.isEnabled()) {
-            throw new RuntimeException("Account is disabled");
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Account is disabled");
         }
 
         // Verify password
@@ -139,7 +144,7 @@ public class AuthService {
                 request.getPassword(),
                 user.getPassword())) {
 
-            throw new RuntimeException("Invalid email or password");
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid email or password");
         }
 
         // Generate JWT token
