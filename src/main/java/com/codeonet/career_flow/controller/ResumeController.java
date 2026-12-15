@@ -12,6 +12,8 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import com.codeonet.career_flow.dto.ResumeResponseDTO;
 import com.codeonet.career_flow.service.ResumeService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.util.List;
@@ -21,6 +23,9 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/resumes")
 public class ResumeController {
+
+    private static final Logger logger =
+            LoggerFactory.getLogger(ResumeController.class);
 
     private final ResumeWorkflowService workflowService;
     private final ResumeJobSearchService resumeJobSearchService;
@@ -122,15 +127,17 @@ public class ResumeController {
 
         } catch (IOException e) {
 
+            logger.error("Resume upload failed while storing or extracting the file", e);
             return ResponseEntity
                     .internalServerError()
                     .body("Resume upload failed");
 
         } catch (Exception e) {
 
+            logger.error("Resume processing failed during upload workflow", e);
             return ResponseEntity
                     .internalServerError()
-                    .body("Resume processing failed: " + e.getMessage());
+                    .body("Resume processing failed. Please try again later.");
         }
     }
 
@@ -159,15 +166,17 @@ public class ResumeController {
 
         } catch (IOException e) {
 
+            logger.error("Multiple resume upload failed while storing or extracting files", e);
             return ResponseEntity
                     .internalServerError()
                     .body("Multiple resume upload failed");
 
         } catch (Exception e) {
 
+            logger.error("Resume processing failed during multiple upload workflow", e);
             return ResponseEntity
                     .internalServerError()
-                    .body("Resume processing failed: " + e.getMessage());
+                    .body("Resume processing failed. Please try again later.");
         }
     }
 
