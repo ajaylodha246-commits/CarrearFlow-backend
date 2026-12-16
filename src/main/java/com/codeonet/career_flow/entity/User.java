@@ -19,6 +19,7 @@ public class User {
     private String name;
 
     private String phone;
+    // phone no...
 
     @Column(nullable = false, unique = true, length = 150)
     private String email;
