@@ -55,6 +55,7 @@ public class AuthService {
 
         user.setName(request.getName());
         user.setEmail(email);
+        user.setPhone(request.getPhone());
         user.setPassword(
                 passwordEncoder.encode(request.getPassword())
         );

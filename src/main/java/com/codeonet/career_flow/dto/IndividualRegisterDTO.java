@@ -16,6 +16,8 @@ public class IndividualRegisterDTO {
     @Email(message = "Enter a valid email")
     private String email;
 
+    private String phone;
+
     @NotBlank(message = "Password is required")
     @Size(min = 8, message = "Password must contain at least 8 characters")
     private String password;
